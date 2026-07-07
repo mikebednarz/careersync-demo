@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerSync Demo — Live sync in action</title>
+<meta name="description" content="A live CareerSync demo pulling Greenhouse Software's real, public job board in real time — proof the sync actually works.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --ink: #10202B;
+    --bg: #F6F7F4;
+    --card: #FFFFFF;
+    --sync: #0E9F6E;
+    --sync-dark: #0B7A55;
+    --slate: #5B6B72;
+    --line: #DDE3DF;
+
+    --font-display: 'Bricolage Grotesque', sans-serif;
+    --font-body: 'Public Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { overflow-x: hidden; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 800; margin: 0; }
+  h1 { font-size: clamp(30px, 3.5vw + 18px, 46px); line-height: 1.1; letter-spacing: -0.015em; }
+  p { margin: 0; }
+
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--sync-dark);
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  :focus-visible { outline: 2px solid var(--sync-dark); outline-offset: 3px; }
+
+  header.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(246, 247, 244, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+  }
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 18px;
+    text-decoration: none;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wordmark .dot { color: var(--sync); }
+  .demo-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--slate);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 9px;
+  }
+  .back-link {
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--slate);
+  }
+  .back-link:hover { color: var(--sync-dark); }
+
+  .hero { padding: 48px 0 32px; }
+  .sync-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sync-dark);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 16px 8px 12px;
+    margin-bottom: 20px;
+  }
+  .sync-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--sync); flex-shrink: 0;
+    animation: pulse-ring 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(14, 159, 110, 0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(14, 159, 110, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(14, 159, 110, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sync-dot { animation: none; }
+  }
+
+  .hero-lede {
+    margin-top: 18px;
+    font-size: 17px;
+    color: var(--slate);
+    max-width: 68ch;
+  }
+  .hero-lede a { color: var(--sync-dark); font-weight: 600; text-decoration: none; }
+  .hero-lede a:hover { text-decoration: underline; }
+
+  .disclaimer {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--slate);
+    border-left: 2px solid var(--line);
+    padding-left: 12px;
+  }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 32px 0 24px;
+  }
+  .filters input, .filters select {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+  }
+  .filters input { flex: 1 1 220px; min-width: 0; }
+  .filters select { flex: 0 1 200px; min-width: 0; }
+  .filters input:focus, .filters select:focus { outline: 2px solid var(--sync-dark); outline-offset: 1px; }
+
+  .result-count {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--slate);
+    margin-bottom: 16px;
+  }
+
+  /* Job list */
+  .job-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 64px; }
+  .job-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 4px 22px;
+  }
+  .job-item summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 18px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .job-item summary::-webkit-details-marker { display: none; }
+  .job-title-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .job-title { font-weight: 600; font-size: 16px; }
+  .job-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: var(--slate);
+  }
+  .job-meta span { white-space: nowrap; }
+  .job-item summary::after {
+    content: "+";
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--sync-dark);
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+  .job-item[open] summary::after { transform: rotate(45deg); }
+
+  .job-detail { padding-bottom: 24px; }
+  .job-apply {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--sync);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14.5px;
+    padding: 11px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    margin-bottom: 20px;
+  }
+  .job-apply:hover { background: var(--sync-dark); }
+  .job-content {
+    font-size: 15px;
+    color: var(--ink);
+    max-width: 72ch;
+  }
+  .job-content h2, .job-content h3 { font-family: var(--font-body); font-size: 16px; font-weight: 600; margin: 18px 0 8px; }
+  .job-content p { margin: 10px 0; }
+  .job-content ul { margin: 10px 0; padding-left: 22px; }
+  .job-content li { margin: 4px 0; }
+  .job-content a { color: var(--sync-dark); }
+
+  .state-msg {
+    text-align: center;
+    padding: 60px 0;
+    color: var(--slate);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  footer.site-footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 0;
+  }
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+    color: var(--slate);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .footer-row a { color: var(--sync-dark); text-decoration: none; font-weight: 600; }
+  .footer-row a:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    .filters { flex-direction: column; }
+    .filters select { flex: 1 1 auto; }
+    .job-meta { flex-direction: column; gap: 3px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a href="https://trycareersync.com" class="wordmark">careersync<span class="dot">.</span> <span class="demo-tag">Demo</span></a>
+    <a href="https://trycareersync.com" class="back-link">← Back to CareerSync</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="sync-chip"><span class="sync-dot" aria-hidden="true"></span><span id="sync-status">Connecting to Greenhouse…</span></span>
+      <h1>This is what "synced with your ATS" actually looks like.</h1>
+      <p class="hero-lede">These aren't sample jobs. This page fetches <strong>Greenhouse Software's real, public job board</strong> directly in your browser, right now, through the same public API a CareerSync client site reads from. Filter roles, open one, and compare it against <a href="https://job-boards.greenhouse.io/greenhouse" target="_blank" rel="noopener">Greenhouse's own board</a> — they'll always match, because this <em>is</em> that data.</p>
+      <p class="disclaimer">This demo is built by CareerSync to illustrate the sync mechanism and isn't affiliated with or endorsed by Greenhouse Software. Job data belongs to Greenhouse and is pulled live via their public Job Board API. Applying takes you to Greenhouse's own site.</p>
+
+      <div class="filters">
+        <input type="text" id="search" placeholder="Search roles…" aria-label="Search roles">
+        <select id="department-filter" aria-label="Filter by department">
+          <option value="">All departments</option>
+        </select>
+        <select id="location-filter" aria-label="Filter by location">
+          <option value="">All locations</option>
+        </select>
+      </div>
+
+      <p class="result-count" id="result-count"></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div id="job-list" class="job-list">
+        <p class="state-msg">Loading live roles from Greenhouse…</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <span>A CareerSync demo · data via Greenhouse's public API</span>
+    <a href="https://trycareersync.com#pricing">Get this for your company →</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const BOARD_TOKEN = "greenhouse";
+  const API_URL = `https://boards-api.greenhouse.io/v1/boards/${BOARD_TOKEN}/jobs?content=true`;
+
+  const jobListEl = document.getElementById("job-list");
+  const resultCountEl = document.getElementById("result-count");
+  const syncStatusEl = document.getElementById("sync-status");
+  const searchEl = document.getElementById("search");
+  const deptFilterEl = document.getElementById("department-filter");
+  const locFilterEl = document.getElementById("location-filter");
+
+  let allJobs = [];
+
+  function decodeHtmlEntities(str) {
+    const doc = new DOMParser().parseFromString(str || "", "text/html");
+    return doc.documentElement.textContent;
+  }
+
+  function timeAgo() {
+    return "just now";
+  }
+
+  function renderFilters(jobs) {
+    const depts = new Set();
+    const locs = new Set();
+    jobs.forEach(j => {
+      (j.departments || []).forEach(d => depts.add(d.name.trim()));
+      if (j.location && j.location.name) locs.add(j.location.name.trim());
+    });
+    [...depts].sort().forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d; opt.textContent = d;
+      deptFilterEl.appendChild(opt);
+    });
+    [...locs].sort().forEach(l => {
+      const opt = document.createElement("option");
+      opt.value = l; opt.textContent = l;
+      locFilterEl.appendChild(opt);
+    });
+  }
+
+  function jobMatches(job, query, dept, loc) {
+    if (dept && !(job.departments || []).some(d => d.name.trim() === dept)) return false;
+    if (loc && (!job.location || job.location.name.trim() !== loc)) return false;
+    if (query) {
+      const haystack = job.title.toLowerCase();
+      if (!haystack.includes(query.toLowerCase())) return false;
+    }
+    return true;
+  }
+
+  function renderJobs() {
+    const query = searchEl.value.trim();
+    const dept = deptFilterEl.value;
+    const loc = locFilterEl.value;
+    const filtered = allJobs.filter(j => jobMatches(j, query, dept, loc));
+
+    resultCountEl.textContent = `${filtered.length} open role${filtered.length === 1 ? "" : "s"}`;
+
+    if (filtered.length === 0) {
+      jobListEl.innerHTML = '<p class="state-msg">No roles match those filters.</p>';
+      return;
+    }
+
+    jobListEl.innerHTML = "";
+    filtered.forEach(job => {
+      const deptName = (job.departments && job.departments[0]) ? job.departments[0].name.trim() : "General";
+      const locName = job.location && job.location.name ? job.location.name.trim() : "Location TBD";
+
+      const details = document.createElement("details");
+      details.className = "job-item";
+
+      const summary = document.createElement("summary");
+      summary.innerHTML = `
+        <div class="job-title-row">
+          <span class="job-title"></span>
+          <div class="job-meta"><span>${deptName}</span><span>·</span><span>${locName}</span></div>
+        </div>`;
+      summary.querySelector(".job-title").textContent = job.title;
+      details.appendChild(summary);
+
+      const detailDiv = document.createElement("div");
+      detailDiv.className = "job-detail";
+
+      const applyLink = document.createElement("a");
+      applyLink.className = "job-apply";
+      applyLink.href = job.absolute_url;
+      applyLink.target = "_blank";
+      applyLink.rel = "noopener";
+      applyLink.textContent = "Apply on Greenhouse →";
+      detailDiv.appendChild(applyLink);
+
+      const contentDiv = document.createElement("div");
+      contentDiv.className = "job-content";
+      contentDiv.innerHTML = decodeHtmlEntities(job.content);
+      detailDiv.appendChild(contentDiv);
+
+      details.appendChild(detailDiv);
+      jobListEl.appendChild(details);
+    });
+  }
+
+  fetch(API_URL)
+    .then(res => {
+      if (!res.ok) throw new Error("Greenhouse API error " + res.status);
+      return res.json();
+    })
+    .then(data => {
+      allJobs = data.jobs || [];
+      syncStatusEl.textContent = `Synced with Greenhouse · ${timeAgo()}`;
+      renderFilters(allJobs);
+      renderJobs();
+    })
+    .catch(err => {
+      syncStatusEl.textContent = "Sync failed";
+      jobListEl.innerHTML = `<p class="state-msg">Couldn't reach Greenhouse's API right now (${err.message}). Try refreshing — this is a live fetch, not cached data.</p>`;
+    });
+
+  searchEl.addEventListener("input", renderJobs);
+  deptFilterEl.addEventListener("change", renderJobs);
+  locFilterEl.addEventListener("change", renderJobs);
+})();
+</script>
+
+</body>
+</html>
