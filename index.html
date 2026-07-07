@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CareerSync Demo — Live sync in action</title>
-<meta name="description" content="A live CareerSync demo pulling Greenhouse Software's real, public job board in real time — proof the sync actually works.">
+<title>CareerSync Demo: Live sync in action</title>
+<meta name="description" content="A live CareerSync demo pulling Greenhouse Software's real, public job board in real time. Proof the sync actually works.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -284,7 +284,7 @@
     <div class="wrap">
       <span class="sync-chip"><span class="sync-dot" aria-hidden="true"></span><span id="sync-status">Connecting to Greenhouse…</span></span>
       <h1>This is what "synced with your ATS" actually looks like.</h1>
-      <p class="hero-lede">These aren't sample jobs. This page fetches <strong>Greenhouse Software's real, public job board</strong> directly in your browser, right now, through the same public API a CareerSync client site reads from. Filter roles, open one, and compare it against <a href="https://job-boards.greenhouse.io/greenhouse" target="_blank" rel="noopener">Greenhouse's own board</a> — they'll always match, because this <em>is</em> that data.</p>
+      <p class="hero-lede">These aren't sample jobs. This page fetches <strong>Greenhouse Software's real, public job board</strong> directly in your browser, right now, through the same public API a CareerSync client site reads from. Filter roles, open one, and compare it against <a href="https://job-boards.greenhouse.io/greenhouse" target="_blank" rel="noopener">Greenhouse's own board</a>. They'll always match, because this <em>is</em> that data.</p>
       <p class="disclaimer">This demo is built by CareerSync to illustrate the sync mechanism and isn't affiliated with or endorsed by Greenhouse Software. Job data belongs to Greenhouse and is pulled live via their public Job Board API. Applying takes you to Greenhouse's own site.</p>
 
       <div class="filters">
@@ -433,7 +433,7 @@
     })
     .catch(err => {
       syncStatusEl.textContent = "Sync failed";
-      jobListEl.innerHTML = `<p class="state-msg">Couldn't reach Greenhouse's API right now (${err.message}). Try refreshing — this is a live fetch, not cached data.</p>`;
+      jobListEl.innerHTML = `<p class="state-msg">Couldn't reach Greenhouse's API right now (${err.message}). Try refreshing. This is a live fetch, not cached data.</p>`;
     });
 
   searchEl.addEventListener("input", renderJobs);
